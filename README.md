@@ -2,18 +2,18 @@
 
 10DerOS is a full-stack AI-powered tender analysis application designed for pump manufacturers, sales engineers, and estimation teams. It simplifies the process of reviewing large tender documents by extracting technical specifications, identifying commercial conditions, detecting discrepancies, and generating structured reports.
 
-The application helps engineering teams reduce manual document analysis, avoid missing critical tender requirements, and make more informed bidding decisions.
+The objective is to reduce manual document analysis, avoid missing critical tender requirements, and help engineering teams make informed bidding decisions.
 
 ## Key Features
 
 ### 1. Multi-Document Tender Processing
 - Upload multiple files belonging to a single tender.
 - Supports PDF documents, Excel spreadsheets, corrigenda, and engineering drawings.
-- Processes tender documents together to maintain context between related files.
+- Processes related tender documents together.
 - Designed to handle scanned and rotated document pages.
 
 ### 2. AI-Powered Pump Specification Extraction
-Extracts important engineering parameters, including:
+Extracts important engineering parameters:
 - Flow rate and discharge.
 - Total dynamic head.
 - Pressure and operating speed.
@@ -31,7 +31,7 @@ Extracted values are normalized into standard engineering units such as `m³/hr`
 - Helps prevent incorrect technical quotations.
 
 ### 4. Commercial Risk Analysis
-Identifies important non-technical tender requirements, including:
+Identifies important non-technical tender requirements:
 - Earnest Money Deposit (EMD).
 - Eligibility and turnover requirements.
 - Submission deadlines and site visit conditions.
@@ -39,50 +39,58 @@ Identifies important non-technical tender requirements, including:
 - Penalties and performance requirements.
 
 ### 5. Reliable Information Extraction
-10DerOS follows a no-assumption approach. When information is unavailable in the uploaded documents, the application marks the field as **NOT STATED** rather than generating unsupported values.
+10DerOS follows a no-assumption approach. When information is unavailable in uploaded documents, the application marks the field as **NOT STATED** instead of generating unsupported values.
 
-## Application Architecture
+## Technology Stack
 
-The application is organized into separate frontend, backend, data, and AI-processing responsibilities.
-
-| Layer | Technology | Responsibility |
+| Layer | Technology | Purpose |
 |---|---|---|
-| Frontend | Next.js, React, TypeScript | User interface and tender reports |
-| Backend | Node.js, Express.js (planned integration) | REST API and application logic |
-| Database | MongoDB Atlas, Mongoose | User accounts and tender records |
-| AI Integration | Google Gemini API | Document understanding and extraction |
+| Frontend | Next.js, React, TypeScript | User interface and reports |
+| Backend | Node.js, Express.js | Dedicated REST API (planned) |
+| Database | MongoDB Atlas, Mongoose | Persistent data storage |
+| AI | Google Gemini API | Document understanding and extraction |
 | Validation | Zod | Input and data validation |
 | Authentication | bcryptjs, jose | Password hashing and session management |
-| File Processing | SheetJS and document parsers | Excel and tender document processing |
-| Styling | Tailwind CSS, Lucide Icons | Responsive interface |
+| File Processing | SheetJS and document parsers | Tender document processing |
+| Styling | Tailwind CSS, Lucide Icons | Responsive user interface |
 
-**Architecture note:** Express.js backend integration is planned to satisfy the assessment's explicit backend requirement. The existing application currently uses Next.js API routes.
+**Implementation note:** The existing application currently uses Next.js API routes. A dedicated Express.js backend is planned to satisfy the assessment's explicit backend requirement.
 
-## Accounts and Data Privacy
+## System Architecture
 
-10DerOS provides two account options:
+### High-Level Architecture
 
-### Demo Sales Engineer
-- Access the application without registration.
-- Explore a preloaded sample tender.
-- Upload and analyze sample tenders in the shared demo workspace.
-- Demo data may be visible to other demo users.
+```mermaid
+flowchart TD
+    A[User] --> B[Next.js Frontend]
+    B --> C[Backend API]
+    C --> D[Authentication]
+    C --> E[Tender Processing]
+    C --> F[File Validation]
+    E --> G[Gemini AI]
+    E --> H[Document Parsers]
+    D --> I[MongoDB Atlas]
+    E --> I
+    I --> J[Structured Tender Report]
+    J --> K[Excel / JSON / PDF Export]
+    J --> B
+```
 
-### Private Account
-- Register using an email and password.
-- Sign in securely.
-- Access only the tender reports associated with the user's account.
-- Keep private tender records isolated from other users.
+**Note:** This represents the intended architecture. The Express.js integration and final component connections will be updated after implementation.
 
-## How to Use
+### Application Components
 
-1. **Sign In:** Open the application and choose the demo account or create a private account.
-2. **Upload Documents:** Upload all documents belonging to the same tender.
-3. **Start Analysis:** Select Extract Tender Requirements to initiate document processing.
-4. **Review Results:** Examine extracted specifications, commercial conditions, and discrepancies.
-5. **Export Reports:** Download the results in the required format.
+| Component | Responsibility |
+|---|---|
+| Frontend | User interaction, uploads, dashboard and reports |
+| Authentication | Registration, login, session handling and authorization |
+| Backend API | Request handling and application business logic |
+| AI Processing | Extracting and structuring tender requirements |
+| Document Parsers | Reading PDF and Excel documents |
+| Database | Storing user accounts and tender analysis records |
+| Export Module | Generating downloadable reports |
 
-## Report Modules
+## Application Modules
 
 ### Part A — Pump Specifications
 - Side-by-side pump comparison matrix.
@@ -95,7 +103,7 @@ The application is organized into separate frontend, backend, data, and AI-proce
 - EMD and eligibility requirements.
 - Submission deadlines.
 - Payment conditions.
-- Penalties and other contractual obligations.
+- Penalties and contractual obligations.
 
 ### Part C — Discrepancies and Traps
 - Conflicting specifications.
@@ -108,50 +116,95 @@ The application is organized into separate frontend, backend, data, and AI-proce
 - Uploaded document inventory.
 - File-level processing summaries.
 
-## Export Options
+## Accounts and Data Privacy
 
-| Format | Purpose |
-|---|---|
-| Interactive Web Report | Searchable and filterable tender analysis |
-| Excel (.xlsx) | Multi-sheet engineering and estimation workbook |
-| JSON (.json) | Structured data for further integration |
-| PDF | Printable tender analysis report |
+### Demo Sales Engineer
+- Access without registration.
+- Preloaded sample tender.
+- Shared demo workspace.
+- Uploaded demo tenders may be visible to other demo users.
+
+### Private Account
+- Registration using an email and password.
+- Secure login.
+- Access restricted to the user's own tender reports.
+- Separation between private and demo workspaces.
+
+## API Documentation
+
+The following API documentation will be completed and verified during backend development.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate a user |
+| POST | `/api/auth/logout` | End user session |
+| GET | `/api/auth/me` | Retrieve authenticated user |
+| POST | `/api/auth/demo` | Access demo workspace |
+| GET | `/api/health` | Application health check |
+| GET | `/api/tenders` | Retrieve tender records |
+| POST | `/api/tenders` | Upload and process tender |
+| GET | `/api/tenders/:id` | Retrieve tender details |
+| GET | `/api/tenders/:id/export` | Export tender report |
+
+**Status:** Existing Next.js API routes are present. Express.js route implementation and final API verification are pending.
 
 ## Validation and Error Handling
 
-The application is designed to handle:
+The application will be tested for the following scenarios:
+
 - Missing or invalid input data.
 - Unsupported file formats.
 - Empty or incomplete tender documents.
+- Invalid authentication credentials.
+- Unauthorized access to private tender records.
 - AI processing failures.
 - Database connection errors.
-- Authentication and authorization failures.
+- Export and file-processing failures.
 
-Input validation and meaningful error responses help improve reliability and make failures easier to diagnose.
+Meaningful error responses and input validation will be documented after implementation and testing.
+
+## Security Considerations
+
+- Password hashing using bcryptjs.
+- Session handling using jose.
+- Environment variables for sensitive credentials.
+- User-level access control for private tender records.
+- Validation of uploaded documents.
+- Protection of database connection credentials and API keys.
+- No sensitive environment files committed to the public repository.
 
 ## Testing
 
-Testing covers important application workflows, including:
-- Authentication and account access.
-- Tender document ingestion.
-- Data extraction and processing.
-- Database persistence.
-- Report generation and exports.
-- Invalid input and error scenarios.
+The following testing activities will be documented:
 
-## Code0 Usage and AI-Assisted Development
+| Test Area | What Will Be Verified | Status |
+|---|---|---|
+| Authentication | Registration, login and logout | Pending verification |
+| Authorization | Private account data isolation | Pending verification |
+| File Upload | Supported and unsupported files | Pending verification |
+| AI Processing | Extraction accuracy and missing values | Pending verification |
+| Database | Saving and retrieving tender records | Pending verification |
+| Export | Excel, JSON and PDF generation | Pending verification |
+| Error Handling | Invalid input and service failures | Pending verification |
 
-Code0 is used as a development assistant during the implementation and improvement of the application.
+Test execution results and evidence will be added before final submission.
 
-The following activities will be documented with actual prompts, assistance received, independent verification, and outcomes:
+## Code0 Usage Documentation
 
-1. Codebase exploration and architecture understanding.
-2. Backend API design and implementation.
-3. Input validation and error handling.
-4. Testing and debugging.
-5. Code review and documentation improvements.
+Code0 is a mandatory development assistant for this assessment. Its actual use will be documented here.
 
-All AI-assisted changes will be reviewed and tested before being included in the final submission.
+The following activities are planned for documentation:
+
+| No. | Development Activity | Prompt / Assistance | Independent Verification | Outcome |
+|---|---|---|---|---|
+| 1 | Codebase exploration | To be documented | To be documented | Pending |
+| 2 | Backend API development | To be documented | To be documented | Pending |
+| 3 | Input validation and error handling | To be documented | To be documented | Pending |
+| 4 | Testing and debugging | To be documented | To be documented | Pending |
+| 5 | Code review and documentation | To be documented | To be documented | Pending |
+
+Actual prompts, changes, verification steps, and outcomes will be recorded after using Code0. No unperformed activities will be reported as completed.
 
 ## Installation and Setup
 
@@ -161,10 +214,10 @@ All AI-assisted changes will be reviewed and tested before being included in the
 - MongoDB Atlas account
 - Google Gemini API key
 
-### Installation
+### Clone the Repository
 
 ```bash
-git clone <YOUR_PUBLIC_GITHUB_REPOSITORY_URL>
+git clone <YOUR_GITHUB_REPOSITORY_URL>
 cd 10DerOS
 npm install
 ```
@@ -190,14 +243,40 @@ npm run dev
 
 Open `http://localhost:3000` in your browser.
 
+**Note:** The Express.js backend startup instructions will be added after its implementation.
+
+## Export Options
+
+| Format | Purpose |
+|---|---|
+| Interactive Web Report | Searchable and filterable tender analysis |
+| Excel (.xlsx) | Multi-sheet engineering and estimation workbook |
+| JSON (.json) | Structured data for further integration |
+| PDF | Printable tender analysis report |
+
+## Screenshots
+
+Screenshots of the following application screens will be added:
+
+1. Login and registration.
+2. Demo workspace.
+3. Tender document upload.
+4. Pump specification report.
+5. Commercial conditions and discrepancy analysis.
+6. Exported reports.
+
 ## Future Improvements
 
 - Dedicated Express.js REST API backend.
-- Improved document extraction and processing reliability.
+- Improved document extraction reliability.
 - More comprehensive automated testing.
 - Enhanced processing status and error reporting.
 - Additional engineering document formats.
 
 ## Project Objective
 
-The objective of 10DerOS is to make tender analysis faster, more structured, and more reliable by combining document processing, AI-assisted information extraction, engineering unit normalization, and commercial risk identification in one application.
+10DerOS aims to make tender analysis faster, more structured, and more reliable by combining document processing, AI-assisted information extraction, engineering unit normalization, and commercial risk identification in one application.
+
+---
+
+**Assessment Documentation:** This README will be updated throughout development to reflect the actual implementation, testing results, architecture, and Code0-assisted development activities.
